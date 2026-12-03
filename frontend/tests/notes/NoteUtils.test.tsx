@@ -1,5 +1,12 @@
 import { describe, it, expect } from 'vitest'
-import { extractPlainTextFromJSON } from '../../src/notes/NoteUtils';
+import { extractPlainTextFromJSON, getWordCountFromState } from '../../src/notes/NoteUtils';
+import {
+    createEditor,
+    $getRoot,
+    $createParagraphNode,
+    $createTextNode,
+    type EditorState
+} from 'lexical'
 
 // Test to check whether the function extracts plain text from JSON
 describe('extractPlainTextFromJSON', () => {
@@ -98,3 +105,38 @@ describe('extractPlainTextFromJSON', () => {
     });
 
 });
+
+// Helper function which creates an editor state 
+function createEditorStateWithText(text: string): EditorState {
+    const editor = createEditor({
+        namespace: 'WordCountTest',
+        onError: (error) => {
+            throw error
+        }
+    })
+
+    editor.update(() => {
+        const paragraph = $createParagraphNode();
+        paragraph.append($createTextNode(text))
+
+        $getRoot().append(paragraph)
+    }, {discrete: true})
+
+    return editor.getEditorState()
+}
+
+// Test to check if word count is successfully calculated from a lexical editor state
+describe('getWordCountFromState', () => {
+    it.each([
+        { scenario: 'empty text', text: '', expected: 0},
+        { scenario: 'whitespaces only', text: '   ', expected: 0},
+        { scenario: 'a single word', text: 'Hello', expected: 1},
+        { scenario: 'multiple words', text: 'Hello World', expected: 2},
+        { scenario: 'multiple whitespaces', text: 'Hello     World', expected:2},
+        { scenario: 'leading and/or trailing whitespaces', text: ' Hello World   ', expected:2},
+        { scenario: 'newline between words', text: 'Hello\nWorld', expected:2}
+    ])('should correctly handle $scenario', ({text, expected}) => {
+        const editorState = createEditorStateWithText(text)
+        expect(getWordCountFromState(editorState)).toBe(expected)
+    })
+})
