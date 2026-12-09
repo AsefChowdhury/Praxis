@@ -1,4 +1,4 @@
-import { describe, it, expect, vi} from 'vitest'
+import { describe, it, expect, vi, beforeEach} from 'vitest'
 import { handleClick, executeCommand } from '../../../src/components/Toolbar/ToolbarUtils';
 import { createEditorWithText, selectValidRange } from '../../test-helpers/lexicalTestHelper';
 import * as selection from "@lexical/selection";
@@ -37,6 +37,10 @@ describe('handleClick', () => {
 
 // Test toolbar formatting commands in Lexical editor
 describe('executeCommand', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+    })
+
     it('should not apply highlighting if no range can be found', async () => {
         const editor = createEditorWithText("");
         const styleObj = {
