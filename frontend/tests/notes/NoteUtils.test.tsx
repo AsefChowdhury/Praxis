@@ -1,52 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { extractPlainTextFromJSON, getWordCountFromState, editorToJSON, editorStateToJSON } from '../../src/notes/NoteUtils';
-import {
-    createEditor,
-    $getRoot,
-    $createParagraphNode,
-    $createTextNode,
-    type EditorState,
-    type LexicalEditor
-} from 'lexical'
-
-// Helper function which creates an editor state 
-function createEditorStateWithText(text: string): EditorState {
-    const editor = createEditor({
-        namespace: 'WordCountTest',
-        onError: (error) => {
-            throw error
-        }
-    })
-
-    editor.update(() => {
-        const paragraph = $createParagraphNode();
-        paragraph.append($createTextNode(text))
-
-        $getRoot().append(paragraph)
-    }, {discrete: true})
-
-    return editor.getEditorState()
-}
-
-// Helper function which creates an editor
-function createEditorWithText(text: string): LexicalEditor {
-    const editor = createEditor({
-        namespace: 'SerialisationTestEditor',
-        onError: (error) => {
-            throw error
-        }
-        
-    })
-
-    editor.update(() => {
-        const paragraph = $createParagraphNode();
-        paragraph.append($createTextNode(text))
-
-        $getRoot().append(paragraph)
-    }, {discrete: true})
-
-    return editor
-}
+import { createEditorWithText, createEditorStateWithText } from '../test-helpers/lexicalTestHelper';
 
 // Test to check whether the function extracts plain text from JSON
 describe('extractPlainTextFromJSON', () => {

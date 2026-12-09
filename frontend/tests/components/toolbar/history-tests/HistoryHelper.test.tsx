@@ -1,34 +1,7 @@
 import { describe, it, expect, vi, should} from 'vitest'
 import { handleHistory } from '../../../../src/components/Toolbar/history/HistoryHelper';
-import {
-    createEditor,
-    $getRoot,
-    $createParagraphNode,
-    $createTextNode,
-    type LexicalEditor,
-    UNDO_COMMAND, 
-    REDO_COMMAND
-} from 'lexical'
-
-// Helper function which creates an editor
-function createEditorWithText(text: string): LexicalEditor {
-    const editor = createEditor({
-        namespace: 'ToolbarUtilsTestEditor',
-        onError: (error) => {
-            throw error
-        }
-        
-    })
-
-    editor.update(() => {
-        const paragraph = $createParagraphNode();
-        paragraph.append($createTextNode(text))
-
-        $getRoot().append(paragraph)
-    }, {discrete: true})
-
-    return editor
-}
+import { createEditorWithText } from '../../../test-helpers/lexicalTestHelper';
+import { UNDO_COMMAND, REDO_COMMAND } from 'lexical'
 
 // Test history command dispatching for undo, redo and invalid choices
 describe('HandleHistory', () => {

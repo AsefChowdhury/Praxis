@@ -1,38 +1,10 @@
 import { describe, it, expect, vi} from 'vitest'
 import { handleClick, executeCommand } from '../../../src/components/Toolbar/ToolbarUtils';
+import { createEditorWithText, selectValidRange } from '../../test-helpers/lexicalTestHelper';
 import * as selection from "@lexical/selection";
-import {
-    createEditor,
-    $getRoot,
-    $createParagraphNode,
-    $createTextNode,
-    type LexicalEditor,
-    FORMAT_TEXT_COMMAND,
-    $isElementNode,
-    $isTextNode
-} from 'lexical'
+import { FORMAT_TEXT_COMMAND } from 'lexical'
 
 vi.mock("@lexical/selection", { spy: true });
-
-// Helper function which creates an editor
-function createEditorWithText(text: string): LexicalEditor {
-    const editor = createEditor({
-        namespace: 'ToolbarUtilsTestEditor',
-        onError: (error) => {
-            throw error
-        }
-        
-    })
-
-    editor.update(() => {
-        const paragraph = $createParagraphNode();
-        paragraph.append($createTextNode(text))
-
-        $getRoot().append(paragraph)
-    }, {discrete: true})
-
-    return editor
-}
 
 // Test dropdown state handling when toolbar item is clicked
 describe('handleClick', () => {
@@ -84,16 +56,7 @@ describe('executeCommand', () => {
             payload : "highlight",
             command :  FORMAT_TEXT_COMMAND
         }
-
-        editor.update(() => {
-            const paragraph = $getRoot().getFirstChild();
-            if ($isElementNode(paragraph)) {
-                const textNode = paragraph.getFirstChild();
-                if ($isTextNode(textNode)) {
-                    textNode.select(0, 5);
-                }
-            }
-        }, { discrete: true });
+        selectValidRange(editor, 0, 5)
 
         executeCommand(editor, styleObj)
         await vi.waitFor (() => {
@@ -111,16 +74,7 @@ describe('executeCommand', () => {
             command :  FORMAT_TEXT_COMMAND
         }
         const dispatchSpy = vi.spyOn(editor, "dispatchCommand");
-
-        editor.update(() => {
-            const paragraph = $getRoot().getFirstChild();
-            if ($isElementNode(paragraph)) {
-                const textNode = paragraph.getFirstChild();
-                if ($isTextNode(textNode)) {
-                    textNode.select(0, 5);
-                }
-            }
-        }, { discrete: true });
+        selectValidRange(editor, 0, 5)
 
         executeCommand(editor, styleObj)
         await vi.waitFor(() => {
